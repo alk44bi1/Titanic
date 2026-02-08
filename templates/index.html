@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2 data-i18n="passenger_details">Passenger Details</h2>
+
+{% if error %}
+<div class="error">{{ error }}</div>
+{% endif %}
+
+<form method="POST" action="/predict">
+    <div class="form-row">
+        <div>
+            <label for="pclass" data-i18n="passenger_class">Passenger Class</label>
+            <select name="pclass" id="pclass" required>
+                <option value="1" data-i18n-option="class_1">1st Class</option>
+                <option value="2" data-i18n-option="class_2">2nd Class</option>
+                <option value="3" selected data-i18n-option="class_3">3rd Class</option>
+            </select>
+        </div>
+        <div>
+            <label for="sex" data-i18n="sex">Sex</label>
+            <select name="sex" id="sex" required>
+                <option value="male" data-i18n-option="male">Male</option>
+                <option value="female" data-i18n-option="female">Female</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="form-row">
+        <div>
+            <label for="age" data-i18n="age">Age</label>
+            <input type="number" name="age" id="age" min="0" max="120" step="1" value="30" required>
+        </div>
+        <div>
+            <label for="fare" data-i18n="fare">Fare ($)</label>
+            <input type="number" name="fare" id="fare" min="0" step="0.01" value="32.00" required>
+        </div>
+    </div>
+
+    <div class="form-row">
+        <div>
+            <label for="sibsp" data-i18n="siblings">Siblings / Spouses</label>
+            <input type="number" name="sibsp" id="sibsp" min="0" max="10" value="0" required>
+        </div>
+        <div>
+            <label for="parch" data-i18n="parents">Parents / Children</label>
+            <input type="number" name="parch" id="parch" min="0" max="10" value="0" required>
+        </div>
+    </div>
+
+    <label for="embarked" data-i18n="embarked">Port of Embarkation</label>
+    <select name="embarked" id="embarked" required>
+        <option value="S" selected data-i18n-option="southampton">Southampton (S)</option>
+        <option value="C" data-i18n-option="cherbourg">Cherbourg (C)</option>
+        <option value="Q" data-i18n-option="queenstown">Queenstown (Q)</option>
+    </select>
+
+    <button type="submit" data-i18n="predict">Predict Survival</button>
+</form>
+{% endblock %}

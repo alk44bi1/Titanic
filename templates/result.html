@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2 data-i18n="result">Prediction Result</h2>
+
+{% if prediction == 1 %}
+<div class="banner survived" data-i18n="survived">Survived</div>
+{% else %}
+<div class="banner not-survived" data-i18n="not_survived">Did Not Survive</div>
+{% endif %}
+
+<div class="confidence">
+    <span data-i18n="confidence">Confidence:</span> <strong>{{ confidence }}%</strong>
+</div>
+
+<div class="summary">
+    <h3 data-i18n="summary">Submitted Details</h3>
+    <table>
+        <tr><th data-i18n="passenger_class">Passenger Class</th><td>{{ inputs.pclass }}</td></tr>
+        <tr><th data-i18n="sex">Sex</th><td>{{ inputs.sex | capitalize }}</td></tr>
+        <tr><th data-i18n="age">Age</th><td>{{ inputs.age }}</td></tr>
+        <tr><th data-i18n="siblings">Siblings / Spouses</th><td>{{ inputs.sibsp }}</td></tr>
+        <tr><th data-i18n="parents">Parents / Children</th><td>{{ inputs.parch }}</td></tr>
+        <tr><th data-i18n="fare">Fare</th><td>${{ inputs.fare }}</td></tr>
+        <tr><th data-i18n="embarked">Embarked</th><td>{{ inputs.embarked }}</td></tr>
+    </table>
+</div>
+
+<a href="/" class="back-link" data-i18n="back">&larr; Make Another Prediction</a>
+{% endblock %}

@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Titanic Survival Predictor</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-overlay: linear-gradient(160deg, rgba(10, 25, 60, 0.92) 0%, rgba(15, 40, 85, 0.88) 40%, rgba(20, 55, 110, 0.85) 100%);
+            --text-primary: #e8edf3;
+            --text-secondary: rgba(180, 210, 255, 0.8);
+            --text-muted: rgba(180, 210, 255, 0.6);
+            --card-bg: rgba(15, 30, 62, 0.75);
+            --card-border: rgba(100, 160, 255, 0.15);
+            --input-bg: rgba(255, 255, 255, 0.07);
+            --input-border: rgba(100, 160, 255, 0.25);
+            --input-focus: #4d8ef7;
+            --accent: #1a6aff;
+            --accent-hover: #0d4fd4;
+            --heading-color: #c8ddff;
+            --link-color: #5b9aff;
+            --table-border: rgba(100, 160, 255, 0.1);
+            --success-bg: rgba(34, 197, 94, 0.15);
+            --success-color: #4ade80;
+            --success-border: rgba(34, 197, 94, 0.3);
+            --error-bg: rgba(239, 68, 68, 0.15);
+            --error-color: #f87171;
+            --error-border: rgba(239, 68, 68, 0.3);
+            --transition: 0.3s ease;
+        }
+
+        html[data-theme="light"] {
+            --bg-overlay: linear-gradient(160deg, rgba(240, 248, 255, 0.95) 0%, rgba(220, 235, 255, 0.92) 40%, rgba(200, 225, 255, 0.9) 100%);
+            --text-primary: #1e3a5f;
+            --text-secondary: #3d5a80;
+            --text-muted: #5a7aa0;
+            --card-bg: rgba(255, 255, 255, 0.85);
+            --card-border: rgba(100, 160, 255, 0.25);
+            --input-bg: rgba(255, 255, 255, 0.9);
+            --input-border: rgba(100, 160, 255, 0.4);
+            --input-focus: #2563eb;
+            --accent: #2563eb;
+            --accent-hover: #1d4ed8;
+            --heading-color: #1e40af;
+            --link-color: #2563eb;
+            --table-border: rgba(100, 160, 255, 0.2);
+            --success-bg: rgba(34, 197, 94, 0.15);
+            --success-color: #16a34a;
+            --success-border: rgba(34, 197, 94, 0.4);
+            --error-bg: rgba(239, 68, 68, 0.15);
+            --error-color: #dc2626;
+            --error-border: rgba(239, 68, 68, 0.4);
+        }
+
+        html[dir="rtl"] {
+            font-family: 'Noto Kufi Arabic', 'Inter', sans-serif;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            background: url('https://upload.wikimedia.org/wikipedia/commons/f/fd/RMS_Titanic_3.jpg') no-repeat center center fixed;
+            background-size: cover;
+            color: var(--text-primary);
+            transition: color var(--transition);
+        }
+
+        html[dir="rtl"] body {
+            font-family: 'Noto Kufi Arabic', 'Inter', sans-serif;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--bg-overlay);
+            z-index: 0;
+            transition: background var(--transition);
+        }
+
+        .page-wrapper {
+            position: relative;
+            z-index: 1;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px 20px;
+        }
+
+        /* Controls: Theme & Language */
+        .controls {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            gap: 10px;
+            z-index: 100;
+        }
+
+        html[dir="rtl"] .controls {
+            right: auto;
+            left: 20px;
+        }
+
+        .control-btn {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--card-border);
+            color: var(--text-primary);
+            padding: 8px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 500;
+            transition: all var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .control-btn:hover {
+            border-color: var(--accent);
+            transform: translateY(-1px);
+        }
+
+        .control-btn.active {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #fff;
+        }
+
+        .control-btn svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        .lang-toggle {
+            display: flex;
+            gap: 0;
+        }
+
+        .lang-toggle .control-btn {
+            border-radius: 0;
+        }
+
+        .lang-toggle .control-btn:first-child {
+            border-radius: 8px 0 0 8px;
+        }
+
+        .lang-toggle .control-btn:last-child {
+            border-radius: 0 8px 8px 0;
+            border-left: none;
+        }
+
+        html[dir="rtl"] .lang-toggle .control-btn:first-child {
+            border-radius: 0 8px 8px 0;
+        }
+
+        html[dir="rtl"] .lang-toggle .control-btn:last-child {
+            border-radius: 8px 0 0 8px;
+            border-left: 1px solid var(--card-border);
+            border-right: none;
+        }
+
+        .brand {
+            text-align: center;
+            margin-bottom: 30px;
+            margin-top: 40px;
+        }
+
+        .brand h1 {
+            font-family: 'Playfair Display', Georgia, serif;
+            font-size: 42px;
+            color: var(--text-primary);
+            margin: 0;
+            letter-spacing: 2px;
+            text-shadow: 0 2px 20px rgba(0, 0, 0, 0.3);
+            transition: color var(--transition);
+        }
+
+        .brand .subtitle {
+            font-size: 14px;
+            color: var(--text-secondary);
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            margin-top: 8px;
+            transition: color var(--transition);
+        }
+
+        .card {
+            width: 100%;
+            max-width: 560px;
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 36px 40px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2), 0 0 80px rgba(30, 80, 180, 0.08);
+            transition: background var(--transition), border-color var(--transition);
+        }
+
+        .card h2 {
+            text-align: center;
+            margin-top: 0;
+            margin-bottom: 24px;
+            font-size: 22px;
+            color: var(--heading-color);
+            font-weight: 600;
+            transition: color var(--transition);
+        }
+
+        label {
+            display: block;
+            font-weight: 500;
+            font-size: 13px;
+            margin-top: 18px;
+            margin-bottom: 6px;
+            color: var(--text-secondary);
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            transition: color var(--transition);
+        }
+
+        input, select {
+            width: 100%;
+            padding: 11px 14px;
+            background: var(--input-bg);
+            border: 1px solid var(--input-border);
+            border-radius: 8px;
+            font-size: 15px;
+            color: var(--text-primary);
+            font-family: inherit;
+            transition: border-color 0.2s, box-shadow 0.2s, background var(--transition), color var(--transition);
+        }
+
+        html[dir="rtl"] input,
+        html[dir="rtl"] select {
+            font-family: 'Noto Kufi Arabic', 'Inter', sans-serif;
+        }
+
+        select {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2399bbff' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 14px center;
+            padding-right: 36px;
+        }
+
+        html[dir="rtl"] select {
+            background-position: left 14px center;
+            padding-right: 14px;
+            padding-left: 36px;
+        }
+
+        select option {
+            background: var(--card-bg);
+            color: var(--text-primary);
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--input-focus);
+            box-shadow: 0 0 0 3px rgba(77, 142, 247, 0.2);
+        }
+
+        input::placeholder {
+            color: var(--text-muted);
+        }
+
+        button[type="submit"] {
+            margin-top: 28px;
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-hover) 100%);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            letter-spacing: 0.5px;
+            transition: transform 0.15s, box-shadow 0.2s;
+            box-shadow: 0 4px 15px rgba(26, 106, 255, 0.3);
+            font-family: inherit;
+        }
+
+        html[dir="rtl"] button[type="submit"] {
+            font-family: 'Noto Kufi Arabic', 'Inter', sans-serif;
+        }
+
+        button[type="submit"]:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(26, 106, 255, 0.45);
+        }
+
+        button[type="submit"]:active {
+            transform: translateY(0);
+        }
+
+        .banner {
+            text-align: center;
+            padding: 20px;
+            border-radius: 10px;
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            letter-spacing: 0.5px;
+        }
+
+        .banner.survived {
+            background: var(--success-bg);
+            color: var(--success-color);
+            border: 1px solid var(--success-border);
+        }
+
+        .banner.not-survived {
+            background: var(--error-bg);
+            color: var(--error-color);
+            border: 1px solid var(--error-border);
+        }
+
+        .confidence {
+            text-align: center;
+            font-size: 18px;
+            color: var(--text-secondary);
+            margin-bottom: 24px;
+            transition: color var(--transition);
+        }
+
+        .confidence strong {
+            color: var(--text-primary);
+            font-size: 22px;
+            transition: color var(--transition);
+        }
+
+        .error {
+            background: var(--error-bg);
+            color: var(--error-color);
+            border: 1px solid var(--error-border);
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            font-size: 14px;
+        }
+
+        .summary {
+            margin-top: 24px;
+        }
+
+        .summary h3 {
+            color: var(--text-secondary);
+            font-size: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+            transition: color var(--transition);
+        }
+
+        .summary table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .summary th, .summary td {
+            text-align: left;
+            padding: 10px 14px;
+            border-bottom: 1px solid var(--table-border);
+            font-size: 14px;
+            transition: border-color var(--transition), color var(--transition);
+        }
+
+        html[dir="rtl"] .summary th,
+        html[dir="rtl"] .summary td {
+            text-align: right;
+        }
+
+        .summary th {
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .summary td {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 24px;
+            color: var(--link-color);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14px;
+            transition: color 0.2s;
+        }
+
+        .back-link:hover {
+            color: var(--accent);
+        }
+
+        .footer {
+            margin-top: 30px;
+            text-align: center;
+            font-size: 12px;
+            color: var(--text-muted);
+            letter-spacing: 1px;
+            transition: color var(--transition);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0 20px;
+        }
+
+        @media (max-width: 500px) {
+            .card {
+                padding: 24px 20px;
+            }
+            .brand h1 {
+                font-size: 30px;
+            }
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            .controls {
+                top: 10px;
+                right: 10px;
+                flex-wrap: wrap;
+                justify-content: flex-end;
+            }
+            html[dir="rtl"] .controls {
+                left: 10px;
+                right: auto;
+                justify-content: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Controls -->
+    <div class="controls">
+        <div class="lang-toggle">
+            <button class="control-btn active" id="btnEn">EN</button>
+            <button class="control-btn" id="btnAr">AR</button>
+        </div>
+        <button class="control-btn" id="themeToggle" aria-label="Toggle theme">
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="5"/>
+                <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+            </svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;">
+                <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
+            </svg>
+        </button>
+    </div>
+
+    <div class="page-wrapper">
+        <div class="brand">
+            <h1 data-i18n="title">TITANIC</h1>
+            <div class="subtitle" data-i18n="subtitle">Survival Prediction System</div>
+        </div>
+        <div class="card">
+            {% block content %}{% endblock %}
+        </div>
+        <div class="footer" data-i18n="footer">Machine Learning Powered &middot; Random Forest Classifier</div>
+    </div>
+
+    <script>
+        // ===== Translations =====
+        const translations = {
+            en: {
+                title: 'TITANIC',
+                subtitle: 'Survival Prediction System',
+                footer: 'Machine Learning Powered · Random Forest Classifier',
+                passenger_details: 'Passenger Details',
+                passenger_class: 'Passenger Class',
+                class_1: '1st Class',
+                class_2: '2nd Class',
+                class_3: '3rd Class',
+                sex: 'Sex',
+                male: 'Male',
+                female: 'Female',
+                age: 'Age',
+                fare: 'Fare ($)',
+                siblings: 'Siblings / Spouses',
+                parents: 'Parents / Children',
+                embarked: 'Port of Embarkation',
+                southampton: 'Southampton (S)',
+                cherbourg: 'Cherbourg (C)',
+                queenstown: 'Queenstown (Q)',
+                predict: 'Predict Survival',
+                result: 'Prediction Result',
+                survived: 'Survived',
+                not_survived: 'Did Not Survive',
+                confidence: 'Confidence:',
+                summary: 'Submitted Details',
+                back: '← Make Another Prediction'
+            },
+            ar: {
+                title: 'تايتانيك',
+                subtitle: 'نظام التنبؤ بالنجاة',
+                footer: 'مدعوم بالتعلم الآلي · مصنف الغابة العشوائية',
+                passenger_details: 'بيانات الراكب',
+                passenger_class: 'درجة السفر',
+                class_1: 'الدرجة الأولى',
+                class_2: 'الدرجة الثانية',
+                class_3: 'الدرجة الثالثة',
+                sex: 'الجنس',
+                male: 'ذكر',
+                female: 'أنثى',
+                age: 'العمر',
+                fare: 'السعر ($)',
+                siblings: 'الأشقاء / الأزواج',
+                parents: 'الوالدين / الأطفال',
+                embarked: 'ميناء المغادرة',
+                southampton: 'ساوثهامبتون (S)',
+                cherbourg: 'شيربورغ (C)',
+                queenstown: 'كوينزتاون (Q)',
+                predict: 'تنبؤ بالنجاة',
+                result: 'نتيجة التنبؤ',
+                survived: 'نجا',
+                not_survived: 'لم ينجُ',
+                confidence: 'نسبة الثقة:',
+                summary: 'البيانات المُدخلة',
+                back: '→ إجراء تنبؤ آخر'
+            }
+        };
+
+        let currentLang = localStorage.getItem('lang') || 'en';
+
+        function setLanguage(lang) {
+            currentLang = lang;
+            localStorage.setItem('lang', lang);
+            const t = translations[lang];
+            const html = document.documentElement;
+
+            html.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
+            html.setAttribute('lang', lang);
+
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (t[key]) el.textContent = t[key];
+            });
+
+            document.querySelectorAll('[data-i18n-option]').forEach(el => {
+                const key = el.getAttribute('data-i18n-option');
+                if (t[key]) el.textContent = t[key];
+            });
+
+            document.getElementById('btnEn').classList.toggle('active', lang === 'en');
+            document.getElementById('btnAr').classList.toggle('active', lang === 'ar');
+
+            document.title = lang === 'ar' ? 'تايتانيك - نظام التنبؤ بالنجاة' : 'Titanic Survival Predictor';
+        }
+
+        // Initialize language
+        setLanguage(currentLang);
+
+        document.getElementById('btnEn').addEventListener('click', () => setLanguage('en'));
+        document.getElementById('btnAr').addEventListener('click', () => setLanguage('ar'));
+
+        // ===== Theme Toggle =====
+        const themeToggle = document.getElementById('themeToggle');
+        const iconSun = themeToggle.querySelector('.icon-sun');
+        const iconMoon = themeToggle.querySelector('.icon-moon');
+
+        const savedTheme = localStorage.getItem('theme') || 'dark';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+        updateThemeIcon(savedTheme);
+
+        function updateThemeIcon(theme) {
+            if (theme === 'dark') {
+                iconSun.style.display = 'block';
+                iconMoon.style.display = 'none';
+            } else {
+                iconSun.style.display = 'none';
+                iconMoon.style.display = 'block';
+            }
+        }
+
+        themeToggle.addEventListener('click', () => {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            updateThemeIcon(newTheme);
+        });
+    </script>
+</body>
+</html>
